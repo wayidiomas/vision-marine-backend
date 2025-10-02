@@ -1,0 +1,32 @@
+# Development Dockerfile with hot reload
+FROM node:18-alpine AS development
+
+WORKDIR /app
+
+# Install dependencies
+COPY package*.json ./
+RUN npm ci && npm cache clean --force
+
+# Install development tools globally
+RUN npm install -g tsx nodemon
+
+# Copy source code
+COPY . .
+
+# Create uploads directory
+RUN mkdir -p uploads
+
+# Create a non-root user
+RUN addgroup --system --gid 1001 nodejs
+RUN adduser --system --uid 1001 fastify
+
+# Change ownership
+RUN chown -R fastify:nodejs /app
+
+USER fastify
+
+# Expose port and debug port
+EXPOSE 3000 9229
+
+# Start with hot reload
+CMD ["npm", "run", "dev"]
